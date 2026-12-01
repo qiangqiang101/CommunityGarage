@@ -14,6 +14,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cctype>
+#include <deque>
 #include <memory>
 #include <mutex>
 #include <unordered_map>
@@ -583,6 +584,68 @@ void save_scoreboard_capture(const Req& r, const std::string& xmethod, const std
     logf("scoreboard capture #%ld: %s (%zu request bytes, %zu reply bytes)", k, xmethod.c_str(), body.size(), r.respBody.size());
 }
 
+// The last requests, for a fault that comes once in many races (a results screen that never offers Continue): each
+// request rewrites communitygarage/recent-requests.txt, so the file after such a race shows what the game asked for
+// and what came back. "recent" on the command pipe gives the same list.
+struct Seen { SYSTEMTIME at; std::string method; DWORD status; HRESULT hr; std::string type; size_t sent, got; DWORD ms; char head[25]; };
+std::mutex       g_seen_mu;
+std::deque<Seen> g_seen;
+constexpr size_t kSeenMax = 60;
+
+std::string seen_lines() {
+    std::string out;
+    std::lock_guard<std::mutex> lk(g_seen_mu);
+    for (const Seen& s : g_seen) {
+        char line[256];
+        std::snprintf(line, sizeof line, "%02u:%02u:%02u.%03u %-32s %s%lu %-10s %6zu -> %7zu bytes %5lu ms  %s\n", s.at.wHour, s.at.wMinute,
+                      s.at.wSecond, s.at.wMilliseconds, s.method.empty() ? "(no X-Method)" : s.method.c_str(), FAILED(s.hr) ? "FAILED " : "",
+                      FAILED(s.hr) ? (unsigned long)s.hr : (unsigned long)s.status, s.type.c_str(), s.sent, s.got, (unsigned long)s.ms, s.head);
+        out += line;
+    }
+    return out;
+}
+
+void remember_request(const std::string& xmethod, const Req& r, HRESULT hr, size_t sent, DWORD ms) {
+    Seen s{};
+    GetLocalTime(&s.at);
+    s.method = xmethod;
+    s.status = r.status;
+    s.hr     = hr;
+    std::wstring type;
+    if (header_value(r.rawHeaders, L"Content-Type", type)) s.type = narrow(type).substr(0, 24);
+    s.sent = sent;
+    s.got  = r.respBody.size();
+    s.ms   = ms;
+    for (size_t i = 0; i < r.respBody.size() && i < 8; i++) std::snprintf(s.head + i * 3, 4, "%02x ", r.respBody[i]);
+    {
+        std::lock_guard<std::mutex> lk(g_seen_mu);
+        g_seen.push_back(std::move(s));
+        if (g_seen.size() > kSeenMax) g_seen.pop_front();
+    }
+    static const std::wstring path = [] {
+        wchar_t exe[MAX_PATH];
+        DWORD n = GetModuleFileNameW(nullptr, exe, MAX_PATH);
+        std::wstring dir(exe, n);
+        return dir.substr(0, dir.find_last_of(L"\\/")) + L"\\communitygarage\\recent-requests.txt";
+    }();
+    const std::string text = "The game's last requests to the community server, oldest first (time, method, HTTP status or FAILED hresult, "
+                             "content type, bytes sent -> received, time taken, first reply bytes).\n" + seen_lines();
+    if (FILE* f = _wfopen(path.c_str(), L"wb")) {
+        std::fwrite(text.data(), 1, text.size(), f);
+        std::fclose(f);
+    }
+}
+
+void on_recent_command(void*, const char*, const char*, char* reply, size_t reply_size) {
+    const std::string lines = seen_lines();
+    for (size_t at = 0; at < lines.size();) {
+        size_t nl = lines.find('\n', at);
+        logf("recent: %s", lines.substr(at, nl - at).c_str());
+        at = nl == std::string::npos ? lines.size() : nl + 1;
+    }
+    std::snprintf(reply, reply_size, "%s", lines.empty() ? "no requests yet" : lines.substr(lines.size() > reply_size - 1 ? lines.size() - (reply_size - 1) : 0).c_str());
+}
+
 DWORD WINAPI worker(LPVOID param) {
     std::unique_ptr<Job> job(static_cast<Job*>(param));
     Req& r = *job->req;
@@ -622,6 +685,20 @@ DWORD WINAPI worker(LPVOID param) {
     HRESULT hr = InterlockedCompareExchange(&r.aborted, 0, 0) ? HRESULT_FROM_WIN32(ERROR_OPERATION_ABORTED)
                                                                : (probe ? HRESULT_FROM_WIN32(ERROR_NETWORK_UNREACHABLE) : (r.synthetic ? do_synthetic(r, job->body) : do_http(r, job->body)));
 
+    if (SUCCEEDED(hr) && !probe && !r.synthetic && r.status == 200) {
+        // Every reply of the server's to the game is "bin/xtsw". A 200 with anything else came from something in front of
+        // it (the host's bot check answers with an HTML page and 200, issue #7): the game would read the page as its
+        // reply. It gets a failed connection instead, which it handles as it does offline.
+        std::wstring type;
+        header_value(r.rawHeaders, L"Content-Type", type);
+        if (type.rfind(L"bin/xtsw", 0) != 0) {
+            logf("reply to %s isn't the server's (Content-Type \"%s\", %zu bytes, starts \"%.60s\"): treated as a failed connection",
+                 xmethod.c_str(), narrow(type).c_str(), r.respBody.size(),
+                 std::string(r.respBody.begin(), r.respBody.begin() + std::min<size_t>(r.respBody.size(), 60)).c_str());
+            hr = HRESULT_FROM_WIN32(ERROR_WINHTTP_INVALID_SERVER_RESPONSE);
+        }
+    }
+    if (!probe) remember_request(xmethod, r, hr, job->body.size(), GetTickCount() - t0);
     if (SUCCEEDED(hr) && xmethod == "RetrieveVersionedTuneById") refuse_foreign_tune(r);
     if (!probe && !r.synthetic) tell_player(xmethod, r, hr);
     IXMLHTTPRequest2Callback* cb = r.cb;
@@ -699,11 +776,23 @@ HRESULT STDMETHODCALLTYPE d_Open(void* self, LPCWSTR method, LPCWSTR url, IXMLHT
         bool cracked = WinHttpCrackUrl(url, 0, 0, &uc);
         if (cracked) h.assign(uc.lpszHostName, uc.dwHostNameLength);
         bool privacy = cracked && (iequals(h, L"privacy.xboxlive.com") || iequals(h, L"client-strings.xboxlive.com") || iequals(h, L"profile.xboxlive.com"));
-        if (cracked && (privacy || iequals(h, g_cfg.host))) {
+        // The game's own service host. The mod rewrites it to the community server's in the game's data once the game's
+        // code is ready, but the game can set up its connection before that (a quick start, when Extra Options says
+        // it's done early): its sign-in then went to this host, was left offline, and never finished. Sent on to the
+        // community server instead, with the same path.
+        bool original = cracked && iequals(h, L"gameservices.FH2.forzamotorsport.net");
+        if (cracked && (privacy || original || iequals(h, g_cfg.host))) {
             auto r = std::make_shared<Req>();
             r->synthetic = privacy;
             r->method = method;
             r->url = url;
+            if (original) {
+                const wchar_t* rest = std::wcsstr(url, uc.lpszHostName) + uc.dwHostNameLength;   // ":port/path..." or "/path..."
+                while (*rest == L':' || (*rest >= L'0' && *rest <= L'9')) rest++;
+                r->url = L"http://" + g_cfg.host + rest;
+                static LONG told = 0;
+                if (InterlockedIncrement(&told) == 1) logf("requests to the game's own service host go to %s (its address was read before the mod changed it)", narrow(g_cfg.host).c_str());
+            }
             r->cb = cb;
             cb->AddRef();
             std::lock_guard<std::mutex> lk(g_mu);
@@ -925,5 +1014,8 @@ bool xhr_bridge_install(const FH2ModApi* api, FH2Mod* mod, const BridgeConfig& c
     logf("HTTP bridge %s: requests to %s go over WinHTTP (scheme %s%s)", ok ? "installed" : "FAILED",
          narrow(cfg.host).c_str(), cfg.scheme == 0 ? "auto" : cfg.scheme == 1 ? "http" : "https",
          cfg.insecure_tls ? ", insecure TLS allowed" : "");
+    if (api->api_version >= 9)
+        api->add_command(mod, "recent", "recent: the game's last requests to the community server (also in communitygarage\\recent-requests.txt)",
+                         on_recent_command, nullptr);
     return ok;
 }

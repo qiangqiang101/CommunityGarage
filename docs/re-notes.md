@@ -122,3 +122,22 @@ with an empty entity group. Loose files in media/ui are overridden too (checked 
 - Footer ids for game+0xB00010 (set label), game+0xB5F0A0 (hide) and game+0xB6B0F0 (set): 0 A, 1 B, 2 X, 3 Y, 5 View.
 - Parental locks: the profile's privilege requests game+0x1249C50 (254 multiplayer, status at +0x44) and game+0x1249E90
   (247 user content, +0x48); Allowed is 4. Same patch as Extra Options' DisableParentalLocks, skipped when it's already made.
+
+## Message Center and Community News (2026-12-01, working in game)
+The server fills both from Xls.WebServices.Notifications (server repo, inbox.js):
+- RetrieveForUser {nonce u16, maxResults u32, cbParameterBlockSize u32} -> {results XlsNotification[], parameterBlock blob,
+  nextRetrieveSeconds u32, reconcileActiveNotifications bool, activeNotificationIds u64[]}. XlsNotification is {id u64,
+  xuidRecipient u64, notificationType u16, hasThumbnail bool, isRead bool, deleteAction u32, expirationDate u64 (FILETIME),
+  sentDate u64, cbParameters u16}; each one's parameters are the next cbParameters bytes of parameterBlock (xtsw encoding).
+  MarkRead / Clear {notificationId u64}. The client (game+0xF0BFF0) stores them; the dispatcher game+0xF15EC0 switches on the
+  type and calls CDataSourceNotification::CDataSourceMessageHandler (vtable game+0x2C630A0) slot by slot.
+- Types with {Message str, SRAUri str}, shown as "TURN 10 MESSAGE" ("From: Turn 10 Community Team\n{0}", MessageCenter.str
+  IDS_SimpleMessage_Body): 0x0200, 0x0203, 0x0602, 0x8401. Others: 0x0100 {Message, OfferId}, 0x0600/0x0601 bans, 0x07xx/0x8xxx
+  clubs, gifts ({creditAmount, action}), Drivatar payout, content payout 0x8302 {PayoutType, PayoutAmount, BestTierAchieved}.
+- A notification's category is its type's high byte. Category 2 is COMMUNITY NEWS (no tabs); the MESSAGE CENTER shows the
+  others as tabs (0, 1, 3, 6, 0x84 seen; 4 isn't). Categories come only from the Logon reply's notificationCategories (up to 7
+  {type u32, name str, description str, backgroundImageFileId u32}); without them both pages stay on "RETRIEVING DATA".
+  The full LogonResponse layout is written out in the server's logon() and inbox.js.
+- The Logon reply also has notificationPollIntervalSeconds; the game polls RetrieveForUser on its own (no feature id needed).
+- Start-up race (fixed in xhr_bridge.cpp): when Extra Options reports ready early, the game can set up its connection with
+  gameservices.FH2.forzamotorsport.net before the mod's host patch; those requests are now sent to the community server.

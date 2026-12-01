@@ -91,98 +91,137 @@ msgid ""
 "Look for a Community Garage update."
 msgstr "Community Garage가 Azimuth {version}\n버전을 아직 지원하지 않아 공유가\n꺼져 있습니다. 업데이트를 확인하십시오."
 
-#: mod/src/communitygarage.cpp:1534
+#: mod/src/communitygarage.cpp:1512
 #, max-length:450
 msgctxt "mod.description"
 msgid "Share and download Forza Horizon 2 liveries, tunes and group vinyls from the game's own menus, through the Community Garage server. Needs an internet connection. Your account key, name and what you share go to the community server only."
 msgstr "게임 메뉴에서 Forza Horizon 2 디자인, 튜닝 설정, 비닐 그룹을 공유하고 다운로드합니다. Community Garage 서버를 사용합니다. 네트워크 연결이 필요합니다. 계정 키, 이름, 공유한 내용은 커뮤니티 서버로만 전송됩니다."
 
+#. the title of a message the community server sends to every player (Message Center, Community News)
+#: mod/src/communitygarage.cpp:1525
+#, max-length:24
+msgctxt "msgcenter.title"
+msgid "COMMUNITY GARAGE"
+msgstr "COMMUNITY GARAGE"
+
+#. the body of such a message; \n starts a new line, {0} is the message itself
+#: mod/src/communitygarage.cpp:1527
+#, max-length:300
+msgctxt "msgcenter.body"
+msgid ""
+"From: Community Garage\n"
+"{0}"
+msgstr "발신: Community Garage\n{0}"
+
+#. the line that says such a message arrived
+#: mod/src/communitygarage.cpp:1529
+#, max-length:60
+msgctxt "msgcenter.notice"
+msgid "You have a message from Community Garage"
+msgstr "Community Garage에서 메시지를 받았습니다."
+
+#: mod/src/communitygarage.cpp:1532
+msgctxt "msgcenter.gift_body"
+msgid ""
+"From: Community Garage\n"
+"You have been gifted: {0}\n"
+"Press A to download the Credits to your account.\n"
+"{1}"
+msgstr "발신: Community Garage\n{0} 선물을 받았습니다.\nCr을 계정으로 다운로드하려면 A를 누르십시오.\n{1}"
+
+#. the sender of such a gift
+#: mod/src/communitygarage.cpp:1535
+#, max-length:40
+msgctxt "msgcenter.gift_sender"
+msgid "Community Garage"
+msgstr "Community Garage"
+
 #. the Storefront's error popup, and a HUD pop-up, after picking a tune
-#: mod/src/xhr_bridge.cpp:463
+#: mod/src/xhr_bridge.cpp:464
 #, max-length:45
 msgctxt "popup.foreign_tune"
 msgid "This tune was made for a different car."
 msgstr "이 튜닝은 다른 자동차용입니다."
 
 #. the Storefront's error popup after a download; {size} is the livery's size in KB
-#: mod/src/xhr_bridge.cpp:491
+#: mod/src/xhr_bridge.cpp:492
 #, max-length:300
 msgctxt "popup.livery_too_big"
 msgid "This livery is too big for the game to load ({size} KB). Liveries over about 337 KB can't be downloaded."
 msgstr "이 디자인은 너무 커서 게임에서 불러올 수 없습니다({size} KB). 약 337 KB가 넘는 디자인은 다운로드할 수 없습니다."
 
 #. the Storefront's error popup
-#: mod/src/xhr_bridge.cpp:508
+#: mod/src/xhr_bridge.cpp:509
 #, max-length:300
 msgctxt "popup.timeout"
 msgid "The server took too long to answer. Try again in a moment."
 msgstr "서버가 너무 오래 반응하지 않습니다. 잠시 후 다시 시도하십시오."
 
 #. the same, on a HUD pop-up under COMMUNITY GARAGE
-#: mod/src/xhr_bridge.cpp:510
+#: mod/src/xhr_bridge.cpp:511
 #, max-length:45
 msgctxt "popup.timeout.line"
 msgid "The server is slow to answer. Try again."
 msgstr "서버 반응이 느립니다. 다시 시도하십시오."
 
 #. the Storefront's error popup
-#: mod/src/xhr_bridge.cpp:514
+#: mod/src/xhr_bridge.cpp:515
 #, max-length:300
 msgctxt "popup.secure"
 msgid "Couldn't make a secure connection to the server."
 msgstr "서버와 보안 연결을 만들 수 없습니다."
 
 #. the same, on a HUD pop-up under COMMUNITY GARAGE
-#: mod/src/xhr_bridge.cpp:516
+#: mod/src/xhr_bridge.cpp:517
 #, max-length:45
 msgctxt "popup.secure.line"
 msgid "No secure connection to the server."
 msgstr "서버와 보안 연결을 할 수 없습니다."
 
 #. the Storefront's error popup
-#: mod/src/xhr_bridge.cpp:522
+#: mod/src/xhr_bridge.cpp:523
 #, max-length:300
 msgctxt "popup.unreachable"
 msgid "Can't reach the server. Check your internet connection."
 msgstr "서버에 연결할 수 없습니다. 네트워크 연결을 확인하십시오."
 
 #. the same, on a HUD pop-up under COMMUNITY GARAGE
-#: mod/src/xhr_bridge.cpp:524
+#: mod/src/xhr_bridge.cpp:525
 #, max-length:45
 msgctxt "popup.unreachable.line"
 msgid "Can't reach the server. Check your internet."
 msgstr "서버에 연결할 수 없습니다."
 
 #. the Storefront's error popup, and a HUD pop-up; {code} is an error number, as 0x80072EE2
-#: mod/src/xhr_bridge.cpp:528
+#: mod/src/xhr_bridge.cpp:529
 #, max-length:45
 msgctxt "popup.unreachable.code"
 msgid "Can't reach the server (error {code})."
 msgstr "서버에 연결할 수 없습니다(오류 {code})."
 
 #. the Storefront's error popup; {status} is an HTTP status, as 503
-#: mod/src/xhr_bridge.cpp:533
+#: mod/src/xhr_bridge.cpp:534
 #, max-length:300
 msgctxt "popup.http"
 msgid "The server had a problem (HTTP {status}). Try again later."
 msgstr "서버에 문제가 있습니다(HTTP {status}). 나중에 다시 시도하십시오."
 
 #. the same, on a HUD pop-up under COMMUNITY GARAGE
-#: mod/src/xhr_bridge.cpp:535
+#: mod/src/xhr_bridge.cpp:536
 #, max-length:45
 msgctxt "popup.http.line"
 msgid "Server problem (HTTP {status}). Try again later."
 msgstr "서버 오류(HTTP {status})."
 
 #. the Storefront's error popup, and a HUD pop-up; {code} is the server's error number
-#: mod/src/xhr_bridge.cpp:544
+#: mod/src/xhr_bridge.cpp:545
 #, max-length:45
 msgctxt "popup.refused"
 msgid "The server turned this down (code {code})."
 msgstr "서버가 거부했습니다(코드 {code})."
 
 #. added after the server's reason when a livery is too big to share; LiveryLayerPatch is a mod
-#: mod/src/xhr_bridge.cpp:551
+#: mod/src/xhr_bridge.cpp:552
 #, max-length:150
 msgctxt "popup.layer_patch"
 msgid "LiveryLayerPatch lets you add more layers than can be shared."

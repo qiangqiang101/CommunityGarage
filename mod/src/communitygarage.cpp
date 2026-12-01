@@ -1518,6 +1518,22 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     g_mod = api->register_mod(&info);
     if (!g_mod) return 1;
     FH2_ADD_TRANSLATIONS(api, g_mod, communitygarage_translations);
+    // The messages the server sends to every player (its admin page; inbox.js on the server) are the game's "TURN 10
+    // MESSAGE" (MessageCenter.str): they come from Community Garage, in each language's table.
+    if (FH2_L10N_HAS(api, set_string_tr)) {
+        // L10N(max=24): the title of a message the community server sends to every player (Message Center, Community News)
+        api->set_string_tr(g_mod, "MessageCenter.str", 0x3232, "msgcenter.title", L"COMMUNITY GARAGE");
+        // L10N(max=300): the body of such a message; \n starts a new line, {0} is the message itself
+        api->set_string_tr(g_mod, "MessageCenter.str", 0x8216, "msgcenter.body", L"From: Community Garage\n{0}");
+        // L10N(max=60): the line that says such a message arrived
+        api->set_string_tr(g_mod, "MessageCenter.str", 0x9919, "msgcenter.notice", L"You have a message from Community Garage");
+        // L10N(max=300): a credits gift the community server sends; {0} is the amount (as 12,345 CR), {1} a line from the
+        // server's admin (may be empty); \n starts a new line; A is the controller's A button
+        api->set_string_tr(g_mod, "MessageCenter.str", 0x6DAD, "msgcenter.gift_body",
+                           L"From: Community Garage\nYou have been gifted: {0}\nPress A to download the Credits to your account.\n{1}");
+        // L10N(max=40): the sender of such a gift
+        api->set_string_tr(g_mod, "MessageCenter.str", 0x229B, "msgcenter.gift_sender", L"Community Garage");
+    }
     fh2_helpers_init(api, g_mod);
     fh2ui_ui_uses(FH2_UI_USES_TOASTS);   // failures nothing else explained show as pop-ups (notify.cpp)
     if (api->api_version < 7) {

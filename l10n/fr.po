@@ -91,98 +91,137 @@ msgid ""
 "Look for a Community Garage update."
 msgstr "Community Garage ne prend pas encore\nen charge Azimuth {version} : partage\ndésactivé. Cherchez une mise à jour."
 
-#: mod/src/communitygarage.cpp:1534
+#: mod/src/communitygarage.cpp:1512
 #, max-length:450
 msgctxt "mod.description"
 msgid "Share and download Forza Horizon 2 liveries, tunes and group vinyls from the game's own menus, through the Community Garage server. Needs an internet connection. Your account key, name and what you share go to the community server only."
 msgstr "Partagez et téléchargez des créations, des réglages et des groupes de vinyles de Forza Horizon 2 depuis les menus du jeu, via le serveur Community Garage. Nécessite une connexion Internet. Votre clé de compte, votre nom et ce que vous partagez ne vont qu'au serveur de la communauté."
 
+#. the title of a message the community server sends to every player (Message Center, Community News)
+#: mod/src/communitygarage.cpp:1525
+#, max-length:24
+msgctxt "msgcenter.title"
+msgid "COMMUNITY GARAGE"
+msgstr "COMMUNITY GARAGE"
+
+#. the body of such a message; \n starts a new line, {0} is the message itself
+#: mod/src/communitygarage.cpp:1527
+#, max-length:300
+msgctxt "msgcenter.body"
+msgid ""
+"From: Community Garage\n"
+"{0}"
+msgstr "De : Community Garage\n{0}"
+
+#. the line that says such a message arrived
+#: mod/src/communitygarage.cpp:1529
+#, max-length:60
+msgctxt "msgcenter.notice"
+msgid "You have a message from Community Garage"
+msgstr "Vous avez un message de la part de Community Garage"
+
+#: mod/src/communitygarage.cpp:1532
+msgctxt "msgcenter.gift_body"
+msgid ""
+"From: Community Garage\n"
+"You have been gifted: {0}\n"
+"Press A to download the Credits to your account.\n"
+"{1}"
+msgstr "De : Community Garage\nVous avez reçu : {0}\nAppuyez sur A pour télécharger les crédits sur votre compte.\n{1}"
+
+#. the sender of such a gift
+#: mod/src/communitygarage.cpp:1535
+#, max-length:40
+msgctxt "msgcenter.gift_sender"
+msgid "Community Garage"
+msgstr "Community Garage"
+
 #. the Storefront's error popup, and a HUD pop-up, after picking a tune
-#: mod/src/xhr_bridge.cpp:463
+#: mod/src/xhr_bridge.cpp:464
 #, max-length:45
 msgctxt "popup.foreign_tune"
 msgid "This tune was made for a different car."
 msgstr "Ce réglage a été fait pour une autre voiture."
 
 #. the Storefront's error popup after a download; {size} is the livery's size in KB
-#: mod/src/xhr_bridge.cpp:491
+#: mod/src/xhr_bridge.cpp:492
 #, max-length:300
 msgctxt "popup.livery_too_big"
 msgid "This livery is too big for the game to load ({size} KB). Liveries over about 337 KB can't be downloaded."
 msgstr "Cette création est trop lourde pour le jeu ({size} Ko). Les créations de plus de 337 Ko environ ne peuvent pas être téléchargées."
 
 #. the Storefront's error popup
-#: mod/src/xhr_bridge.cpp:508
+#: mod/src/xhr_bridge.cpp:509
 #, max-length:300
 msgctxt "popup.timeout"
 msgid "The server took too long to answer. Try again in a moment."
 msgstr "Le serveur a mis trop de temps à répondre. Réessayez dans un instant."
 
 #. the same, on a HUD pop-up under COMMUNITY GARAGE
-#: mod/src/xhr_bridge.cpp:510
+#: mod/src/xhr_bridge.cpp:511
 #, max-length:45
 msgctxt "popup.timeout.line"
 msgid "The server is slow to answer. Try again."
 msgstr "Le serveur répond trop lentement. Réessayez."
 
 #. the Storefront's error popup
-#: mod/src/xhr_bridge.cpp:514
+#: mod/src/xhr_bridge.cpp:515
 #, max-length:300
 msgctxt "popup.secure"
 msgid "Couldn't make a secure connection to the server."
 msgstr "Impossible d'établir une connexion sécurisée avec le serveur."
 
 #. the same, on a HUD pop-up under COMMUNITY GARAGE
-#: mod/src/xhr_bridge.cpp:516
+#: mod/src/xhr_bridge.cpp:517
 #, max-length:45
 msgctxt "popup.secure.line"
 msgid "No secure connection to the server."
 msgstr "Pas de connexion sécurisée au serveur."
 
 #. the Storefront's error popup
-#: mod/src/xhr_bridge.cpp:522
+#: mod/src/xhr_bridge.cpp:523
 #, max-length:300
 msgctxt "popup.unreachable"
 msgid "Can't reach the server. Check your internet connection."
 msgstr "Impossible de joindre le serveur. Vérifiez votre connexion Internet."
 
 #. the same, on a HUD pop-up under COMMUNITY GARAGE
-#: mod/src/xhr_bridge.cpp:524
+#: mod/src/xhr_bridge.cpp:525
 #, max-length:45
 msgctxt "popup.unreachable.line"
 msgid "Can't reach the server. Check your internet."
 msgstr "Serveur injoignable. Vérifiez Internet."
 
 #. the Storefront's error popup, and a HUD pop-up; {code} is an error number, as 0x80072EE2
-#: mod/src/xhr_bridge.cpp:528
+#: mod/src/xhr_bridge.cpp:529
 #, max-length:45
 msgctxt "popup.unreachable.code"
 msgid "Can't reach the server (error {code})."
 msgstr "Serveur injoignable (erreur {code})."
 
 #. the Storefront's error popup; {status} is an HTTP status, as 503
-#: mod/src/xhr_bridge.cpp:533
+#: mod/src/xhr_bridge.cpp:534
 #, max-length:300
 msgctxt "popup.http"
 msgid "The server had a problem (HTTP {status}). Try again later."
 msgstr "Le serveur a rencontré un problème (HTTP {status}). Réessayez plus tard."
 
 #. the same, on a HUD pop-up under COMMUNITY GARAGE
-#: mod/src/xhr_bridge.cpp:535
+#: mod/src/xhr_bridge.cpp:536
 #, max-length:45
 msgctxt "popup.http.line"
 msgid "Server problem (HTTP {status}). Try again later."
 msgstr "Problème serveur (HTTP {status}). Réessayez."
 
 #. the Storefront's error popup, and a HUD pop-up; {code} is the server's error number
-#: mod/src/xhr_bridge.cpp:544
+#: mod/src/xhr_bridge.cpp:545
 #, max-length:45
 msgctxt "popup.refused"
 msgid "The server turned this down (code {code})."
 msgstr "Le serveur a refusé (code {code})."
 
 #. added after the server's reason when a livery is too big to share; LiveryLayerPatch is a mod
-#: mod/src/xhr_bridge.cpp:551
+#: mod/src/xhr_bridge.cpp:552
 #, max-length:150
 msgctxt "popup.layer_patch"
 msgid "LiveryLayerPatch lets you add more layers than can be shared."
